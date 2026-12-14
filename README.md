@@ -1,112 +1,39 @@
-# Data Science Project Boilerplate
+# Detector de URLs spam con Streamlit
 
-This boilerplate is designed to kickstart data science projects by providing a basic setup for database connections, data processing, and machine learning model development. It includes a structured folder organization for your datasets and a set of pre-defined Python packages necessary for most data science tasks.
+Aplicación web que clasifica una URL como spam o no spam usando un modelo SVM entrenado en el proyecto anterior de NLP.
 
-## Structure
+🔗 **App en línea:** https://url-spam-detector-said.onrender.com
 
-The project is organized as follows:
+> Está en el plan gratuito de Render: si lleva un rato sin visitas, la primera carga puede tardar cerca de un minuto.
 
-- **`src/app.py`** → Main Python script where your project will run.
-- **`src/explore.ipynb`** → Notebook for exploration and testing. Once exploration is complete, migrate the clean code to `app.py`.
-- **`src/utils.py`** → Auxiliary functions, such as database connection.
-- **`requirements.txt`** → List of required Python packages.
-- **`models/`** → Will contain your SQLAlchemy model classes.
-- **`data/`** → Stores datasets at different stages:
-  - **`data/raw/`** → Raw data.
-  - **`data/interim/`** → Temporarily transformed data.
-  - **`data/processed/`** → Data ready for analysis.
+## Cómo funciona
+1. El usuario pega una URL.
+2. Se limpia igual que en el entrenamiento: minúsculas, segmentación por no-letras, lematización y eliminación de stopwords.
+3. Un pipeline guardado (TF-IDF + SVM con kernel RBF, `C=1`, `gamma=0.1`, `class_weight="balanced"`) predice si es spam y muestra el puntaje de decisión.
 
+## Modelo
+- Entrenado con ~2,400 URLs únicas (tras eliminar 630 duplicados).
+- Resultados en test (clase spam): precision 0.69, recall 0.71, F1 0.70.
+- Limitación: muchas URLs spam provienen de newsletters concretas, por lo que puede fallar con dominios que no ha visto.
+- Archivo: `models/svm_url_spam_rbf_C1_gamma0.1_balanced_42.sav`.
 
-## ⚡ Initial Setup in Codespaces (Recommended)
+## Estructura
+- `src/app.py`: aplicación de Streamlit.
+- `models/`: modelo entrenado.
+- `requirements.txt` y `.python-version`: dependencias y versión de Python fijadas para el despliegue.
 
-No manual setup is required, as **Codespaces is automatically configured** with the predefined files created by the academy for you. Just follow these steps:
-
-1. **Wait for the environment to configure automatically**.
-   - All necessary packages and the database will install themselves.
-   - The automatically created `username` and `db_name` are in the **`.env`** file at the root of the project.
-2. **Once Codespaces is ready, you can start working immediately**.
-
-
-## 💻 Local Setup (Only if you can't use Codespaces)
-
-**Prerequisites**
-
-Make sure you have Python 3.11+ installed on your machine. You will also need pip to install the Python packages.
-
-**Installation**
-
-Clone the project repository to your local machine.
-
-Navigate to the project directory and install the required Python packages:
-
-```bash
+## Ejecutar en local
+```
 pip install -r requirements.txt
+streamlit run src/app.py
 ```
 
-**Create a database (if necessary)**
+## Despliegue en Render
+- Build command: `pip install -r requirements.txt`
+- Start command: `streamlit run src/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true`
 
-Create a new database within the Postgres engine by customizing and executing the following command:
-
-```bash
-$ psql -U postgres -c "DO \$\$ BEGIN 
-    CREATE USER my_user WITH PASSWORD 'my_password'; 
-    CREATE DATABASE my_database OWNER my_user; 
-END \$\$;"
-```
-Connect to the Postgres engine to use your database, manipulate tables, and data:
-
-```bash
-$ psql -U my_user -d my_database
-```
-
-Once inside PSQL, you can create tables, run queries, insert, update, or delete data, and much more!
-
-**Environment Variables**
-
-Create a .env file in the root directory of the project to store your environment variables, such as your database connection string:
-
-```makefile
-DATABASE_URL="postgresql://<USER>:<PASSWORD>@<HOST>:<PORT>/<DB_NAME>"
-
-#example
-DATABASE_URL="postgresql://my_user:my_password@localhost:5432/my_database"
-```
-
-## Running the Application
-
-To run the application, execute the app.py script from the root directory of the project:
-
-```bash
-python src/app.py
-```
-
-## Adding Models
-
-To add SQLAlchemy model classes, create new Python script files within the models/ directory. These classes should be defined according to your database schema.
-
-Example model definition (`models/example_model.py`):
-
-```py
-from sqlalchemy.orm import declarative_base
-from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
-
-Base = declarative_base()
-
-class ExampleModel(Base):
-    __tablename__ = 'example_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(unique=True)
-```
-
-## Working with Data
-
-You can place your raw datasets in the data/raw directory, intermediate datasets in data/interim, and processed datasets ready for analysis in data/processed.
-
-To process data, you can modify the app.py script to include your data processing steps, using pandas for data manipulation and analysis.
-
-## Contributors
-
-This template was built as part of the [Data Science and Machine Learning Bootcamp](https://4geeksacademy.com/us/coding-bootcamps/datascience-machine-learning) by 4Geeks Academy by [Alejandro Sanchez](https://twitter.com/alesanchezr) and many other contributors. Learn more about [4Geeks Academy BootCamp programs](https://4geeksacademy.com/us/programs) here.
-
-Other templates and resources like this can be found on the school's GitHub page.
+## Recursos utilizados
+- Lecciones del módulo de despliegue con Streamlit y Render (4Geeks Academy).
+- Documentación de Streamlit: https://docs.streamlit.io/
+- Documentación de Render, versión de Python: https://render.com/docs/python-version
+- Documentación de scikit-learn y NLTK.
